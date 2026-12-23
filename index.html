@@ -22,10 +22,18 @@
       width: 100%;
       max-width: 320px;
       background: #fff;
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 24px 20px;
       text-align: center;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    }
+    .amount {
+      display: none;
+      font-size: 36px;
+      font-weight: 800;
+      color: #ff453a;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
     }
     h1 { font-size: 18px; margin-bottom: 8px; }
     p { font-size: 14px; color: #636366; line-height: 1.4; word-break: break-word; }
@@ -39,15 +47,28 @@
       font-weight: 600;
     }
     body.pranked { background: #111; color: #fff; }
-    body.pranked .card { background: #1c1c1e; color: #fff; }
+    body.pranked .card {
+      background: #1c1c1e;
+      color: #fff;
+      animation: shake 0.35s ease;
+    }
+    body.pranked .amount { display: block; }
     body.pranked p { color: #aeaeb2; }
     body.pranked .ok { background: #ff3b30; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
   </style>
 </head>
 <body>
   <main class="card">
-    <h1 id="title">Метка распознана</h1>
-    <p id="text">Нажми в любом месте экрана, чтобы закрыть окно.</p>
+    <div class="amount" id="amount">-1 000 ₸</div>
+    <h1 id="title">Метка анықталды</h1>
+    <p id="text">жабу үшін любой жерді бас.</p>
     <div class="ok" id="btn">Закрыть</div>
   </main>
 
@@ -65,12 +86,14 @@
       const p = snd.play();
       if (p && typeof p.then === 'function') {
         p.then(() => {
+          document.body.classList.remove('pranked');
+          void document.body.offsetWidth;
           document.body.classList.add('pranked');
-          title.textContent = 'Попался!';
-          text.textContent = 'Это просто NFC-пранк. Тапни ещё раз, чтобы повторить звук.';
-          btn.textContent = 'Ещё раз';
+          title.textContent = 'списано 1000тг';
+          text.textContent = 'ойнап айтам ақшан орнында';
+          btn.textContent = 'қайталау';
         }).catch((err) => {
-          title.textContent = 'Ошибка звука';
+          title.textContent = 'ошибка звука';
           text.textContent = err.name + ': ' + err.message;
         });
       }
