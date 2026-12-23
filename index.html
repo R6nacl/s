@@ -28,7 +28,7 @@
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
     }
     h1 { font-size: 18px; margin-bottom: 8px; }
-    p { font-size: 14px; color: #636366; line-height: 1.4; }
+    p { font-size: 14px; color: #636366; line-height: 1.4; word-break: break-word; }
     .ok {
       margin-top: 18px;
       padding: 11px 16px;
@@ -38,14 +38,8 @@
       font-size: 15px;
       font-weight: 600;
     }
-    body.pranked {
-      background: #111;
-      color: #fff;
-    }
-    body.pranked .card {
-      background: #1c1c1e;
-      color: #fff;
-    }
+    body.pranked { background: #111; color: #fff; }
+    body.pranked .card { background: #1c1c1e; color: #fff; }
     body.pranked p { color: #aeaeb2; }
     body.pranked .ok { background: #ff3b30; }
   </style>
@@ -57,30 +51,32 @@
     <div class="ok" id="btn">Закрыть</div>
   </main>
 
-  <audio id="snd" src="meme.mp3" preload="auto"></audio>
+  <audio id="snd" src="./meme.mp3.mp3" preload="auto" playsinline></audio>
 
   <script>
     const snd = document.getElementById('snd');
     const title = document.getElementById('title');
     const text = document.getElementById('text');
     const btn = document.getElementById('btn');
-    let fired = false;
 
     function trigger() {
       snd.currentTime = 0;
       snd.volume = 1;
-      snd.play().catch(() => {});
-
-      if (!fired) {
-        fired = true;
-        document.body.classList.add('pranked');
-        title.textContent = 'Попался!';
-        text.textContent = 'Это просто NFC-пранк. Тапни ещё раз, чтобы повторить звук.';
-        btn.textContent = 'Ещё раз';
+      const p = snd.play();
+      if (p && typeof p.then === 'function') {
+        p.then(() => {
+          document.body.classList.add('pranked');
+          title.textContent = 'Попался!';
+          text.textContent = 'Это просто NFC-пранк. Тапни ещё раз, чтобы повторить звук.';
+          btn.textContent = 'Ещё раз';
+        }).catch((err) => {
+          title.textContent = 'Ошибка звука';
+          text.textContent = err.name + ': ' + err.message;
+        });
       }
     }
 
-    document.addEventListener('pointerdown', trigger);
+    document.addEventListener('click', trigger);
   </script>
 </body>
 </html>
